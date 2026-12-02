@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Morse Code Translator</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body {
+      background-color: #1e1e2e;
+      color: #cdd6f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+    h2 { margin-bottom: 16px; }
+    label {
+      display: block;
+      text-align: left;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    textarea {
+      width: 100%;
+      height: 110px;
+      background-color: #313244;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 16px;
+      resize: none;
+      outline: none;
+    }
+    #outputBox { color: #a6e3a1; }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #11111b;
+      cursor: pointer;
+    }
+    .btn-morse { background-color: #89b4fa; }
+    .btn-text  { background-color: #a6e3a1; }
+    .btn-clear { background-color: #f38ba8; }
+    .btn-copy  {
+      background-color: #f9e2af;
+      width: 100%;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Morse Code Translator</h2>
+
+    <label for="inputBox">Enter Text or Morse Code:</label>
+    <textarea id="inputBox" placeholder="Type text or Morse code..."></textarea>
+
+    <div class="btn-row">
+      <button class="btn-morse" onclick="encodeText()">To Morse</button>
+      <button class="btn-text" onclick="decodeMorse()">To Text</button>
+      <button class="btn-clear" onclick="clearAll()">Clear</button>
+    </div>
+
+    <label for="outputBox">Output:</label>
+    <textarea id="outputBox" readonly placeholder="Result appears here..."></textarea>
+
+    <button id="copyBtn" class="btn-copy" onclick="copyOutput()">Copy Output</button>
+  </div>
+
+  <script>
+    const MORSE = {
+      'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.',
+      'F': '..-.', 'G': '--.', 'H': '....', 'I': '..', 'J': '.---',
+      'K': '-.-', 'L': '.-..', 'M': '--', 'N': '-.', 'O': '---',
+      'P': '.--.', 'Q': '--.-', 'R': '.-.', 'S': '...', 'T': '-',
+      'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-', 'Y': '-.--',
+      'Z': '--..', '1': '.----', '2': '..---', '3': '...--',
+      '4': '....-', '5': '.....', '6': '-....', '7': '--...',
+      '8': '---..', '9': '----.', '0': '-----', "'": '.----.',
+      '?': '..--..', '!': '-.-.--', '.': '.-.-.-', ',': '--..--',
+      ' ': '/'
+    };
+
+    const REVERSE_MORSE = Object.fromEntries(
+      Object.entries(MORSE).map(([k, v]) => [v, k])
+    );
+
+    function encodeText() {
+      const text = document.getElementById("inputBox").value.trim().toUpperCase();
+      const result = [...text].map(ch => MORSE[ch] || '?').join(' ');
+      document.getElementById("outputBox").value = result;
+    }
+
+    function decodeMorse() {
+      const code = document.getElementById("inputBox").value.trim();
+      if (!code) return;
+      const result = code.split(/\s+/).map(sym => REVERSE_MORSE[sym] || '?').join('');
+      document.getElementById("outputBox").value = result;
+    }
+
+    function clearAll() {
+      document.getElementById("inputBox").value = "";
+      document.getElementById("outputBox").value = "";
+    }
+
+    function copyOutput() {
+      const text = document.getElementById("outputBox").value.trim();
+      if (!text) return;
+      navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied!";
+      btn.style.backgroundColor = "#a6e3a1";
+      setTimeout(() => {
+        btn.textContent = "Copy Output";
+        btn.style.backgroundColor = "#f9e2af";
+      }, 1500);
+    }
+  </script>
+</body>
+</html>
